@@ -47,3 +47,7 @@ Loop.app
 # IDE
 .vscode/
 .idea/
+
+# Private working notes and local tool settings
+docs/internal/
+.claude/

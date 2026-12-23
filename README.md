@@ -1,74 +1,60 @@
 <p align="center">
-  <img src="Resources/AppIcon.png" width="100" alt="Loop icon">
+  <img src="Resources/AppIcon.png" width="110" alt="Loop icon">
 </p>
 
 <h1 align="center">Loop</h1>
 
 <p align="center">
-  A private macOS menu bar app for reminders and daily work logs.<br>
-  No accounts. No network. Your data stays on your Mac.
+  <b>Reminders and a daily work log, in your Mac's menu bar.</b><br>
+  No account. No network. No tracking.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-14%2B-blue" alt="macOS 14 or later">
   <img src="https://img.shields.io/badge/Swift-5.10%2B-orange" alt="Swift 5.10 or later">
+  <img src="https://img.shields.io/badge/dependencies-none-brightgreen" alt="No dependencies">
 </p>
 
-## Screenshots
+<p align="center">
+  <img src="docs/screenshots/main-panel.png" width="440" alt="Main panel with today's reminders">
+</p>
 
-<table>
-  <tr>
-    <td align="center"><b>Main Panel</b></td>
-    <td align="center"><b>Edit Reminder</b></td>
-    <td align="center"><b>Preferences</b></td>
-  </tr>
-  <tr>
-    <td><img src="1.png" width="220" alt="Main panel showing reminders"></td>
-    <td><img src="2.png" width="185" alt="Edit reminder window"></td>
-    <td><img src="3.png" width="178" alt="Loop preferences"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/screenshots/edit-reminder.png" height="400" alt="Edit reminder window">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/preferences.png" height="400" alt="Preferences window">
+</p>
 
-## What Loop does
+## Features
 
-- Create reminders with normal language, such as `tomorrow at 3pm`.
-- Schedule tasks, time blocks, recurring reminders, and focus check-ins.
-- Receive notifications with Mark Done and Snooze actions.
-- Organize tasks with priorities, tags, search, filters, and templates.
-- Keep a daily work log with optional prompts and a read-only end-of-day review.
-- Choose separate sounds for reminders, check-ins, work-log prompts, and daily reviews.
-- Read past work logs as Markdown files in the local `Work Logs` folder.
-- Export reminders as Markdown or a calendar file.
+| | |
+|---|---|
+| ⌨️ **Just type** | `Call Sam tomorrow at 3pm` becomes a scheduled reminder |
+| ⏱️ **Time blocks** | Progress ring in the menu bar, with optional "Still on it?" check-ins |
+| 🔁 **Repeat** | Daily, weekdays, or weekly |
+| 🔔 **Act from alerts** | Mark Done or Snooze, with a sound for each alert type |
+| 🏷️ **Organize** | Priorities, tags, search, and templates |
+| 📝 **Work log** | Optional prompts through the day, saved as Markdown |
+| 📤 **Export** | Markdown or calendar (`.ics`) |
+
+Open Loop from anywhere with <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>L</kbd>.
 
 ## Install
 
-Loop is built from source.
+Needs the Xcode Command Line Tools (`xcode-select --install`).
 
-1. Install Xcode Command Line Tools:
+```bash
+git clone https://github.com/recepbalibey/loop.git
+cd loop
+./build_app.sh
+open Loop.app
+```
 
-   ```bash
-   xcode-select --install
-   ```
+## Privacy
 
-2. Clone and open the project:
-
-   ```bash
-   git clone https://github.com/recepbalibey/loop.git
-   cd loop
-   ```
-
-3. Build and open the app:
-
-   ```bash
-   ./build_app.sh
-   open Loop.app
-   ```
-
-Loop stores reminders and work logs locally in `~/Library/Application Support/Loop/`.
+Everything stays on your Mac, as plain files in `~/Library/Application Support/Loop/`.
 
 ## Development
-
-Run the test suite with:
 
 ```bash
 ./run_tests.sh
