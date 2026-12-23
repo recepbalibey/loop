@@ -10,6 +10,12 @@ import Foundation
 public enum NotificationIdentifier {
     static let checkInMarker = "-checkin-"
 
+    /// Only reminder requests may be removed by reminder reconciliation. Work-log
+    /// prompts and diagnostic notifications belong to other scheduling flows.
+    public static func staleReminderIDs(scheduled: [String], expected: Set<String>) -> Set<String> {
+        Set(scheduled.filter { reminderID(from: $0) != nil }).subtracting(expected)
+    }
+
     public static func main(for reminderID: UUID) -> String {
         reminderID.uuidString
     }

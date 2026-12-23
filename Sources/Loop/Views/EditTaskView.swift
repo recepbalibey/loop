@@ -33,7 +33,6 @@ struct EditTaskView: View {
     @State private var isEndDatePickerPresented = false
     @State private var endTimeText = "00:00"
     @FocusState private var isEndTimeFieldFocused: Bool
-    @State private var saveGlowOpacity: Double = 0
 
     private static let dateButtonFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -307,10 +306,10 @@ struct EditTaskView: View {
                 .keyboardShortcut(.defaultAction)
                 .disabled(isTitleEmpty)
                 .help("Save and close this window")
-                // A slow, faint breathing glow while there's something to save — a
-                // quiet "this is the button you want" cue, not an alert.
-                .shadow(color: accentColor.opacity(isTitleEmpty ? 0 : saveGlowOpacity), radius: 8)
-                .onAppear { withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { saveGlowOpacity = 0.55 } }
+                // A faint glow while there's something to save — a quiet "this is the
+                // button you want" cue, not an alert. Static on purpose: a repeating
+                // animation here costs CPU for as long as the window exists.
+                .shadow(color: accentColor.opacity(isTitleEmpty ? 0 : 0.35), radius: 8)
             }
             .padding(16)
         }

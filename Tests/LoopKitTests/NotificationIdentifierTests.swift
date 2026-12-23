@@ -9,6 +9,13 @@ struct NotificationIdentifierTests {
         #expect(NotificationIdentifier.main(for: reminderID) == reminderID.uuidString)
     }
 
+    @Test func reconciliationPreservesWorkLogAndTestNotifications() {
+        let keep = NotificationIdentifier.main(for: reminderID)
+        let stale = NotificationIdentifier.checkIn(for: UUID(), index: 1)
+        let scheduled = [keep, stale, "work-log-prompt-2026-11-06", "work-log-review-2026-11-06", "loop-test-notification"]
+        #expect(NotificationIdentifier.staleReminderIDs(scheduled: scheduled, expected: [keep]) == [stale])
+    }
+
     @Test func checkInIdentifiersAreDistinctPerOccurrence() {
         let first = NotificationIdentifier.checkIn(for: reminderID, index: 0)
         let second = NotificationIdentifier.checkIn(for: reminderID, index: 1)

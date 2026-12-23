@@ -28,7 +28,7 @@ final class NotificationScheduler {
         return NotificationSoundOption.resolved(from: raw).unNotificationSound
     }
 
-    func registerCategories() {
+    static func reminderCategory() -> UNNotificationCategory {
         let markDone = UNNotificationAction(
             identifier: Self.markDoneActionID,
             title: "Mark Done",
@@ -45,7 +45,7 @@ final class NotificationScheduler {
             intentIdentifiers: [],
             options: []
         )
-        center.setNotificationCategories([category])
+        return category
     }
 
     /// Schedules a notification for every item that needs one (plus any recurring
@@ -70,8 +70,9 @@ final class NotificationScheduler {
         let expectedIDs = Set(active.flatMap { Self.identifiers(for: $0, now: now) })
 
         center.getPendingNotificationRequests { [center] requests in
-            let scheduledIDs = Set(requests.map(\.identifier))
-            let staleIDs = scheduledIDs.subtracting(expectedIDs)
+            let staleIDs = NotificationIdentifier.staleReminderIDs(
+                scheduled: requests.map(\.identifier), expected: expectedIDs
+            )
             if !staleIDs.isEmpty {
                 center.removePendingNotificationRequests(withIdentifiers: Array(staleIDs))
             }
@@ -97,7 +98,7 @@ final class NotificationScheduler {
         content.sound = Self.chosenSound(for: PreferenceKeys.reminderSoundOption)
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 2, repeats: false)
-        let request = UNNotificationRequest(identifier: "loop-test-notification", content: content, trigger: trigger)
+        let request = UNNotificationRequest(identifier: "loop-test-notification-\(UUID().uuidString)", content: content, trigger: trigger)
         center.add(request) { error in
             if let error {
                 print("Loop: failed to send test notification: \(error)")

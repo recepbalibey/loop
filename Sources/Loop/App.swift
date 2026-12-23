@@ -62,12 +62,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if CommandLine.arguments.contains("--notification-diagnostics") {
+            let center = UNUserNotificationCenter.current()
+            let sendTest = CommandLine.arguments.contains("--send-test-notification")
+            let testStartedAt = Date.now
+            if sendTest { notificationScheduler.sendTestNotification() }
+            center.getNotificationSettings { settings in
+                print("Authorization: \(settings.authorizationStatus.rawValue), alerts: \(settings.alertSetting.rawValue), sounds: \(settings.soundSetting.rawValue), style: \(settings.alertStyle.rawValue)")
+                center.getPendingNotificationRequests { requests in
+                    print("Pending notifications: \(requests.count), work log: \(requests.filter { $0.identifier.hasPrefix(WorkLogNotificationScheduler.identifierPrefix) }.count)")
+                    for request in requests.filter({ $0.identifier.hasPrefix(WorkLogNotificationScheduler.identifierPrefix) }).sorted(by: {
+                        (($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() ?? .distantFuture) < (($1.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() ?? .distantFuture)
+                    }).prefix(3) {
+                        print("Next work-log notification: \(String(describing: (request.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate()))")
+                    }
+                    center.getNotificationCategories { categories in
+                        print("Categories: \(categories.map(\.identifier).sorted())")
+                        DispatchQueue.main.asyncAfter(deadline: .now() + (sendTest ? 6 : 0)) {
+                            center.getDeliveredNotifications { delivered in
+                                print("Delivered notifications still in Notification Center: \(delivered.count)")
+                                print("Fresh test notification delivered: \(delivered.contains { $0.request.identifier.hasPrefix("loop-test-notification") && $0.date >= testStartedAt })")
+                                DispatchQueue.main.async { NSApp.terminate(nil) }
+                            }
+                        }
+                    }
+                }
+            }
+            return
+        }
         guard enforceSingleInstance() else { return }
         migrateNotificationSoundPreferences()
         setupStatusItem()
         setupPopover()
         registerGlobalHotKey()
-        notificationScheduler.registerCategories()
         workLogNotificationScheduler.registerCategories()
         notificationAuthorization.requestIfNeeded()
         notificationScheduler.sync(with: store.items) // cover state from before this launch
@@ -95,6 +122,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             self?.updateStatusItemIcon()
             self?.refreshWorkLogSchedule()
         }
+        // Lets macOS batch this wakeup with others instead of waking the CPU just for it.
+        overdueRefreshTimer?.tolerance = 6
     }
 
     /// If Loop is somehow launched twice — a login item plus a manual double-click from
@@ -450,6 +479,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                 onNotificationsPreferenceChanged: { [weak self] in
                     guard let self else { return }
                     self.notificationScheduler.sync(with: self.store.items)
+                    self.refreshWorkLogSchedule()
                 },
                 onSendTestNotification: { [weak self] in
                     self?.notificationScheduler.sendTestNotification()
@@ -648,7 +678,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        completionHandler([.banner, .sound])
+        completionHandler([.banner, .list, .sound])
     }
 
     func userNotificationCenter(

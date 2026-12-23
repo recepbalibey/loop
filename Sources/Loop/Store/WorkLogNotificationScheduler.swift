@@ -18,7 +18,7 @@ final class WorkLogNotificationScheduler {
         let review = UNNotificationAction(identifier: Self.reviewActionID, title: "Read Today’s Log", options: [.foreground])
         let prompt = UNNotificationCategory(identifier: Self.promptCategoryID, actions: [write], intentIdentifiers: [], options: [])
         let finalReview = UNNotificationCategory(identifier: Self.reviewCategoryID, actions: [review], intentIdentifiers: [], options: [])
-        center.setNotificationCategories([prompt, finalReview])
+        center.setNotificationCategories([NotificationScheduler.reminderCategory(), prompt, finalReview])
     }
 
     func sync() {
@@ -30,7 +30,8 @@ final class WorkLogNotificationScheduler {
             return
         }
 
-        let events = schedule.upcomingEvents()
+        // Keep room for reminders and test notifications in the shared system queue.
+        let events = schedule.upcomingEvents(limit: 16)
         let expectedIDs = Set(events.map(identifier(for:)))
         center.getPendingNotificationRequests { [weak self] requests in
             guard let self else { return }
@@ -40,7 +41,12 @@ final class WorkLogNotificationScheduler {
                 self.center.removePendingNotificationRequests(withIdentifiers: stale)
             }
             for event in events {
-                self.center.add(self.request(for: event)) { error in
+                let request = self.request(for: event)
+                if let existing = requests.first(where: { $0.identifier == request.identifier }),
+                   existing.content.userInfo["soundOption"] as? String == request.content.userInfo["soundOption"] as? String {
+                    continue
+                }
+                self.center.add(request) { error in
                     if let error { print("Loop: failed to schedule work log notification: \(error)") }
                 }
             }
@@ -82,11 +88,13 @@ final class WorkLogNotificationScheduler {
         let content = UNMutableNotificationContent()
         switch event.kind {
         case .prompt:
+            content.userInfo["soundOption"] = UserDefaults.standard.string(forKey: PreferenceKeys.workLogPromptSoundOption) ?? "Default"
             content.sound = NotificationScheduler.chosenSound(for: PreferenceKeys.workLogPromptSoundOption)
             content.title = "What have you done so far?"
             content.body = "Add a short update to today’s work log."
             content.categoryIdentifier = Self.promptCategoryID
         case .dailyReview:
+            content.userInfo["soundOption"] = UserDefaults.standard.string(forKey: PreferenceKeys.workLogReviewSoundOption) ?? "Default"
             content.sound = NotificationScheduler.chosenSound(for: PreferenceKeys.workLogReviewSoundOption)
             content.title = "Your work day is complete"
             content.body = "Read today’s work log. It is now read-only."

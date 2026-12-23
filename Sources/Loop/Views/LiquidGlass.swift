@@ -23,34 +23,33 @@ struct LiquidGlassBackground: ViewModifier {
     }
 }
 
-/// A slow, faint diagonal sheen drifting across the panel — the "liquid" half of
-/// "liquid glass": a hint of iridescent motion under the frosted material rather than
-/// a static pane of blur. Kept very low-opacity and blended with `.plusLighter` so it
-/// only ever brightens, never muddies, the material underneath or the text sitting on
-/// top of it.
+/// A faint diagonal sheen across the panel — the "liquid" half of "liquid glass".
+/// Kept very low-opacity and blended with `.plusLighter` so it only ever brightens,
+/// never muddies, the material underneath or the text sitting on top of it.
+///
+/// Deliberately static. This used to drift via `TimelineView(.animation)`, which
+/// re-rendered and re-blurred the whole panel on every frame, and kept Loop at over
+/// 10% CPU around the clock.
 private struct HolographicSheen: View {
     var cornerRadius: CGFloat
 
     var body: some View {
-        TimelineView(.animation) { timeline in
-            let phase = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10) / 10
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        stops: [
-                            .init(color: .clear, location: 0),
-                            .init(color: .white.opacity(0.05), location: max(0, phase - 0.12)),
-                            .init(color: .white.opacity(0.10), location: phase),
-                            .init(color: .white.opacity(0.05), location: min(1, phase + 0.12)),
-                            .init(color: .clear, location: 1)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            .fill(
+                LinearGradient(
+                    stops: [
+                        .init(color: .clear, location: 0),
+                        .init(color: .white.opacity(0.05), location: 0.38),
+                        .init(color: .white.opacity(0.10), location: 0.5),
+                        .init(color: .white.opacity(0.05), location: 0.62),
+                        .init(color: .clear, location: 1)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
                 )
-                .blendMode(.plusLighter)
-                .allowsHitTesting(false)
-        }
+            )
+            .blendMode(.plusLighter)
+            .allowsHitTesting(false)
     }
 }
 
